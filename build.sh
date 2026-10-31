@@ -1,0 +1,21 @@
+#!/bin/sh
+# Copyright (c) 2026 Light (Alessandro Maule). Tutti i diritti riservati. Software proprietario.
+# Uso: ./build.sh [build|test|clean]   (solo JDK: javac + jar)
+set -eu
+cd "$(dirname "$0")"
+cmd="${1:-build}"
+case "$cmd" in
+  clean) rm -rf out ;;
+  build)
+    rm -rf out/classes && mkdir -p out/classes
+    javac --release 25 -Xlint:all -Werror -d out/classes $(find src/main/java -name '*.java')
+    cp rules/default.rules out/classes/default.rules
+    jar --create --file out/sentinella.jar --main-class sentinella.Main -C out/classes .
+    echo "creato out/sentinella.jar" ;;
+  test)
+    rm -rf out/test && mkdir -p out/test
+    javac --release 25 -Xlint:all -Werror -d out/test $(find src/main/java src/test/java -name '*.java')
+    cp rules/default.rules out/test/default.rules
+    java -cp out/test sentinella.Tests ;;
+  *) echo "uso: $0 [build|test|clean]" >&2; exit 2 ;;
+esac
