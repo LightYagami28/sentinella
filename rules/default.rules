@@ -1,0 +1,60 @@
+# Regole di Sentinella, formato "sentinella-rules" (vedi SPEC.md).
+# Un blocco per regola: "rule ID" seguito da chiavi "chiave valore".
+# "ext" e un elenco di estensioni separate da virgola, oppure *.
+version 1.0.0
+
+rule SEC001
+kind secret
+severity high
+title Chiave di accesso AWS
+ext *
+pattern \b(AKIA|ASIA)[0-9A-Z]{16}\b
+
+rule SEC002
+kind secret
+severity high
+title Token GitHub
+ext *
+pattern \bgh[pousr]_[A-Za-z0-9]{36,}\b
+
+rule SEC003
+kind secret
+severity high
+title Chiave privata
+ext *
+pattern -----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY( BLOCK)?-----
+
+rule SEC004
+kind secret
+severity high
+title Token Slack
+ext *
+pattern \bxox[baprs]-[A-Za-z0-9-]{10,}
+
+rule SEC005
+kind secret
+severity high
+title Chiave Stripe live
+ext *
+pattern \b[sr]k_live_[0-9a-zA-Z]{24,}
+
+rule SEC006
+kind secret
+severity medium
+title Credenziale assegnata in chiaro
+ext *
+pattern (?i)(password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["'][^"'\s]{8,}["']
+
+rule SAST001
+kind sast
+severity medium
+title Hash debole (MD5/SHA-1) in Java
+ext java
+pattern MessageDigest\.getInstance\(\s*"(MD5|SHA-?1)"
+
+rule SAST002
+kind sast
+severity medium
+title eval/exec dinamico in Python
+ext py
+pattern \b(eval|exec)\s*\(

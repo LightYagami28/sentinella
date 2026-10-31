@@ -1,0 +1,33 @@
+# CI transitoria minima: compila, lancia i test e fa l'auto-scansione. Verra sostituita da Cantiere.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test
+        run: ./build.sh test
+      - name: Build
+        run: ./build.sh build
+      - name: Auto-scansione (file e storia)
+        run: java -jar out/sentinella.jar scan --history
