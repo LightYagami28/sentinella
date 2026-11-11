@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Locale;
 
 public final class Main {
+    private Main() {}
+
     static final String HELP = """
             Sentinella %s - scanner di segreti e SAST
 

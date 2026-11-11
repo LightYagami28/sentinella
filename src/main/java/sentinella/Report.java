@@ -2,6 +2,7 @@
 package sentinella;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class Report {
     public static final String VERSION = "0.1.0";
@@ -11,7 +12,7 @@ public final class Report {
     public static String text(List<Finding> fs) {
         StringBuilder sb = new StringBuilder();
         for (Finding f : fs) {
-            sb.append(f.path()).append(':').append(f.line()).append(": [").append(f.rule().severity().name().toLowerCase())
+            sb.append(f.path()).append(':').append(f.line()).append(": [").append(f.rule().severity().name().toLowerCase(Locale.ROOT))
                     .append("] ").append(f.rule().id()).append(' ').append(f.rule().title());
             if (f.commit() != null) sb.append(" (commit ").append(f.commit(), 0, Math.min(8, f.commit().length())).append(')');
             sb.append(" -> ").append(f.excerpt()).append('\n');
@@ -27,7 +28,7 @@ public final class Report {
             Finding f = fs.get(i);
             if (i > 0) sb.append(',');
             sb.append("{\"rule\":").append(q(f.rule().id())).append(",\"kind\":").append(q(f.rule().kind()))
-                    .append(",\"severity\":").append(q(f.rule().severity().name().toLowerCase()))
+                    .append(",\"severity\":").append(q(f.rule().severity().name().toLowerCase(Locale.ROOT)))
                     .append(",\"title\":").append(q(f.rule().title())).append(",\"path\":").append(q(f.path()))
                     .append(",\"line\":").append(f.line()).append(",\"commit\":")
                     .append(f.commit() == null ? "null" : q(f.commit()))
