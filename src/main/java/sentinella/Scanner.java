@@ -63,27 +63,37 @@ public final class Scanner {
                 .redirectErrorStream(true).start();
         List<Finding> out = new ArrayList<>();
         List<String> tail = new ArrayList<>();
-        String commit = null, file = null;
-        int ln = 0;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
-            for (String l; (l = r.readLine()) != null; ) {
-                if (tail.size() >= 5) tail.remove(0);
-                tail.add(l);
-                if (l.startsWith("@@commit ")) {
-                    commit = l.substring(9);
-                    file = null;
-                } else if (l.startsWith("+++ ")) {
-                    file = l.startsWith("+++ b/") ? l.substring(6) : null;
-                } else if (l.startsWith("@@ ")) {
-                    Matcher m = HUNK_NEW.matcher(l);
-                    ln = m.find() ? Integer.parseInt(m.group(1)) : 0;
-                } else if (l.startsWith("+") && file != null) {
-                    scanLine(file, ln++, commit, l.substring(1), out);
-                }
-            }
+            leggiLog(r, out, tail);
         }
         if (p.waitFor() != 0) throw new IOException("git log fallito: " + String.join(" | ", tail));
         return out;
+    }
+
+    /** Legge l'output di "git log -p" e accumula i rilevamenti sulle righe aggiunte; tail tiene le ultime righe. */
+    void leggiLog(BufferedReader r, List<Finding> out, List<String> tail) throws IOException {
+        String commit = null, file = null;
+        int ln = 0;
+        for (String l; (l = r.readLine()) != null; ) {
+            if (tail.size() >= 5) tail.remove(0);
+            tail.add(l);
+            if (l.startsWith("@@commit ")) {
+                commit = l.substring(9);
+                file = null;
+            } else if (l.startsWith("+++ ")) {
+                file = l.startsWith("+++ b/") ? l.substring(6) : null;
+            } else if (l.startsWith("@@ ")) {
+                ln = hunkStart(l);
+            } else if (l.startsWith("+") && file != null) {
+                scanLine(file, ln++, commit, l.substring(1), out);
+            }
+        }
+    }
+
+    /** Prima riga nuova di un'intestazione "@@ -a,b +c,d @@"; 0 se manca. */
+    static int hunkStart(String header) {
+        Matcher m = HUNK_NEW.matcher(header);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
     }
 
     void scanLine(String path, int lineNo, String commit, String line, List<Finding> out) {

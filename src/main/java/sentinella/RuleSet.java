@@ -19,8 +19,12 @@ import java.util.regex.PatternSyntaxException;
 public record RuleSet(String version, List<Rule> rules) {
 
     public static RuleSet loadDefault() throws IOException {
-        try (InputStream in = RuleSet.class.getResourceAsStream("/default.rules")) {
-            if (in == null) throw new IOException("default.rules non trovato nel classpath");
+        return loadResource("/default.rules");
+    }
+
+    static RuleSet loadResource(String name) throws IOException {
+        try (InputStream in = RuleSet.class.getResourceAsStream(name)) {
+            if (in == null) throw new IOException(name + " non trovato nel classpath");
             return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
     }
@@ -76,7 +80,7 @@ public record RuleSet(String version, List<Rule> rules) {
         }
         Set<String> exts = new HashSet<>();
         String e = m.getOrDefault("ext", "*");
-        if (!e.equals("*")) for (String x : e.split(",")) exts.add(x.strip().toLowerCase());
+        if (!e.equals("*")) for (String x : e.split(",")) exts.add(x.strip().toLowerCase(Locale.ROOT));
         try {
             return new Rule(id, m.get("kind"), sev, m.get("title"), exts, Pattern.compile(m.get("pattern")));
         } catch (PatternSyntaxException ex) {
