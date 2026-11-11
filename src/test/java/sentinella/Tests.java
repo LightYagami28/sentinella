@@ -150,6 +150,108 @@ public final class Tests {
             rm(d);
         });
 
+        h.test("regole: file, risorsa mancante, righe e chiavi non valide, estensioni", () -> {
+            try {
+                RuleSet.loadResource("/non-esiste.rules");
+                throw new AssertionError("risorsa mancante accettata");
+            } catch (IOException e) {
+                check(e.getMessage().contains("non trovato"), e.getMessage());
+            }
+            Path d = tmp();
+            Files.writeString(d.resolve("r.rules"), "# c\n\nversion 9\nrule R1\nkind secret\nseverity LOW\ntitle t\next java, PY\npattern abc\n");
+            RuleSet r = RuleSet.load(d.resolve("r.rules"));
+            eq("9", r.version(), "versione");
+            check(r.rules().get(0).appliesTo("x/A.java") && r.rules().get(0).appliesTo("b.PY") && !r.rules().get(0).appliesTo("Makefile")
+                    && !r.rules().get(0).appliesTo("a.txt"), "estensioni");
+            for (String bad : new String[] {"version 1\nsolo", "version 1\nkind x", ""}) {
+                try {
+                    RuleSet.parse(bad);
+                } catch (IllegalArgumentException e) {
+                    continue;
+                }
+                throw new AssertionError("accettato: " + bad);
+            }
+            rm(d);
+        });
+        h.test("regole: severita e livelli SARIF", () -> {
+            eq("note", Severity.LOW.sarifLevel(), "low");
+            eq("warning", Severity.MEDIUM.sarifLevel(), "medium");
+            eq("error", Severity.HIGH.sarifLevel(), "high");
+        });
+        h.test("scanner: file grandi saltati, segreti brevi oscurati, intestazioni hunk", () -> {
+            Path d = tmp();
+            Files.writeString(d.resolve("grande.txt"), "a".repeat((int) Scanner.MAX_BYTES + 1));
+            Files.writeString(d.resolve("corto.txt"), "xyz\n");
+            try {
+                Files.createSymbolicLink(d.resolve("link.txt"), d.resolve("corto.txt"));
+            } catch (IOException | UnsupportedOperationException e) {
+                System.out.println("       (collegamenti simbolici non creabili qui: verificato dove supportati)");
+            }
+            Path altro = tmp();
+            Path regole = altro.resolve("r.rules");
+            Files.writeString(regole, "version 1\nrule R1\nkind secret\nseverity low\ntitle t\npattern a{3}|xyz\n");
+            List<Finding> fs = new Scanner(RuleSet.load(regole)).scanFiles(d);
+            rm(altro);
+            eq(1, fs.size(), "solo corto.txt");
+            eq("***", fs.get(0).excerpt(), "segreto breve oscurato");
+            eq(0, Scanner.hunkStart("@@ senza numeri @@"), "hunk senza +N");
+            eq(7, Scanner.hunkStart("@@ -1,2 +7,3 @@"), "hunk con +N");
+            rm(d);
+        });
+        h.test("scanner: lettura del log git, file rimossi e righe orfane", () -> {
+            String log = "@@commit abcdef1234567890\n+++ /dev/null\n+orfana " + aws() + "\n+++ b/k.txt\n@@ -0,0 +4,2 @@\n+" + aws()
+                    + "\n+ok\ntre\nquattro\ncinque\nsei\n";
+            List<Finding> out = new java.util.ArrayList<>();
+            List<String> tail = new java.util.ArrayList<>();
+            sc.leggiLog(new java.io.BufferedReader(new java.io.StringReader(log)), out, tail);
+            eq(1, out.size(), "solo la riga col file noto");
+            eq(4, out.get(0).line(), "numero di riga dall'hunk");
+            eq("abcdef1234567890", out.get(0).commit(), "commit");
+            eq(5, tail.size(), "ultime cinque righe");
+        });
+        h.test("storia: rapporti testo/json/sarif con commit, file rimosso, CLI --history", () -> {
+            Path d = tmp();
+            git(d, "init", "-q");
+            Path hooks = Files.createDirectories(d.resolve("..hooks-vuoti"));
+            git(d, "config", "core.hooksPath", hooks.toString());
+            Files.writeString(d.resolve("k.txt"), aws() + "\n");
+            git(d, "add", "k.txt");
+            git(d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "a");
+            git(d, "rm", "-q", "k.txt");
+            git(d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "b");
+            List<Finding> fs = sc.scanHistory(d);
+            eq(1, fs.size(), "storia");
+            check(Report.text(fs).contains("(commit "), "testo con commit");
+            check(Report.json(rs, fs).contains("\"commit\":\""), "json con commit");
+            check(Report.sarif(rs, fs).contains("\"properties\":{\"commit\":\""), "sarif con commit");
+            eq(1, Main.run(new String[] {"scan", "--path", d.toString(), "--history", "--format", "sarif"}), "CLI con storia");
+            rm(d);
+        });
+        h.test("rapporti: escape di tutti i caratteri speciali", () -> {
+            eq("\"\\\"\\\\\\r\\t\\u001f\"", Report.q("\"\\\r\t\u001f"), "escape");
+            eq("\"abc\"", Report.q("abc"), "normale");
+        });
+        h.test("rapporti: SARIF con piu regole e piu risultati", () -> {
+            List<Finding> fs = new java.util.ArrayList<>(scan(aws() + "\n" + gh() + "\n", "a.txt"));
+            String s = Report.sarif(rs, fs);
+            check(s.contains("},{\"ruleId\""), "piu risultati e livelli");
+            check(Report.json(rs, fs).contains("},{\"rule\""), "json con piu risultati");
+        });
+        h.test("CLI: versione, -h, regole da file, opzioni e valori mancanti", () -> {
+            eq(0, Main.run(new String[] {"--version"}), "versione");
+            eq(0, Main.run(new String[] {"-h"}), "-h");
+            eq(2, Main.run(new String[] {}), "senza argomenti");
+            eq(2, Main.run(new String[] {"scan", "--boh"}), "opzione sconosciuta");
+            eq(2, Main.run(new String[] {"scan", "--path"}), "valore mancante");
+            Path d = tmp();
+            Path regole = d.resolve("r.rules");
+            Files.writeString(regole, "version 1\nrule R1\nkind secret\nseverity low\ntitle t\npattern zzz\n");
+            Files.writeString(d.resolve("a.txt"), "zzz\n");
+            eq(0, Main.run(new String[] {"rules", "--rules", regole.toString()}), "rules da file");
+            eq(1, Main.run(new String[] {"scan", "--path", d.toString(), "--rules", regole.toString(), "--format", "sarif"}), "scan con regole");
+            eq(2, Main.run(new String[] {"scan", "--rules", d.resolve("manca.rules").toString()}), "regole illeggibili");
+            rm(d);
+        });
         System.exit(h.finish());
     }
 
