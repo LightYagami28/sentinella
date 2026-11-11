@@ -38,8 +38,9 @@ Esito del 2026-11-11 con JDK 25.0.5: `./build.sh test` compila con `-Xlint:all
 -Werror` e riporta «10 test, 0 falliti»; `./build.sh build` crea
 `out/sentinella.jar`; `java -jar out/sentinella.jar scan --history` sul repo
 stesso riporta «0 rilevamenti». Il codice conta 667 righe tra `src/main` e
-`src/test`. Coverage: non misurata (nessuno strumento nel JDK e la regola
-«nessuna libreria di terzi» esclude JaCoCo, vedi decisioni aperte).
+`src/test`. Coverage misurata in locale con JaCoCo 0.8.16 sui 10 test: righe
+92,8% (207 su 223), rami 83,0% (142 su 171), istruzioni 91,6% (1477 su 1612). Il
+100% richiesto non è raggiunto; la CI non misura la coverage.
 
 CI: job `ci` su Linux, Windows e macOS (test, build, auto-scansione con storia)
 e job `SonarCloud`.
@@ -134,8 +135,8 @@ JSON: `{"tool","version","rulesetVersion","findings":[...]}`. SARIF: una run,
 
 ## Roadmap
 
-1. Misurare la coverage con uno strumento accettato e portarla al 100% (vedi
-   decisioni aperte).
+1. Misurare la coverage in CI con uno strumento accettato (vedi decisioni
+   aperte) e portarla al 100% (oggi 92,8% di righe).
 2. Baseline e soppressioni per impronta; entropia; regole multi-riga.
 3. `sentinella-motore`: parser per Java, Python, PowerShell, shell, JSON, TOML,
    YAML e flusso dei dati.
@@ -154,8 +155,9 @@ JSON: `{"tool","version","rulesetVersion","findings":[...]}`. SARIF: una run,
 
 ## Decisioni aperte per il proprietario
 
-- Come misurare la coverage senza librerie di terzi (JaCoCo è escluso dalla
-  regola «solo JDK»).
+- Se misurare la coverage in CI con JaCoCo, come fanno cantiere e bastione
+  (strumento scaricato in CI, non nel codice), dato che la regola «solo JDK»
+  vale per il codice.
 - Se importare un report di coverage in Sonar.
 - Ordine delle integrazioni con Trama, Vaglio, Cantiere e Bastione.
 
