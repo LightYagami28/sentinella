@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Se usi questo software, citalo come segue."
+type: software
+title: "Sentinella"
+abstract: "Sicurezza del codice: scanner di segreti su file e storia git con regole versionate, rapporti text, JSON e SARIF, due regole SAST semplici."
+version: 0.1.0
+date-released: "2026-10-31"
+authors:
+  - given-names: Alessandro
+    family-names: Maule
+    alias: Light
+repository-code: "https://github.com/LightYagami28/sentinella"
+keywords:
+  - "sicurezza"
+  - "scanner di segreti"
+  - "SAST"
+  - "SARIF"

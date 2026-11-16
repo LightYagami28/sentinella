@@ -42,5 +42,8 @@ Nessuna variabile d'ambiente. Le regole stanno in `rules/default.rules` (formato
 - **Crittografia**: controlli sulle librerie nostre; **fuzzing** continuo dei parser; controlli su server e configurazioni; **flusso CRA** 24/72 ore.
 - Collegamenti: Trama (blocco), Vaglio (revisione), Cantiere (pipeline), Bastione (prove NIS2/CRA).
 
+## Altri documenti
+[ROADMAP.md](ROADMAP.md), [FAQ.md](FAQ.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/README.md), [SUPPORT.md](SUPPORT.md), [AUTHORS.md](AUTHORS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Con `make` (vedi `Makefile`) si richiamano gli stessi script di build e test.
+
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi `LICENSE`.
