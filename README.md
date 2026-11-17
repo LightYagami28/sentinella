@@ -47,3 +47,7 @@ Nessuna variabile d'ambiente. Le regole stanno in `rules/default.rules` (formato
 
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi `LICENSE`.
+
+## Documentazione
+
+[Indice documentazione](docs/README.md).
