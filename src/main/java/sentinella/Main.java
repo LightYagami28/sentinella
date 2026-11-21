@@ -8,8 +8,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class Main {
+    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
     private Main() {}
 
     static final String HELP = """
@@ -22,6 +25,7 @@ public final class Main {
 
             Opzioni di scan:
               --path DIR       cartella da scansionare (default: .)
+              --file FILE      scansiona solo FILE sotto --path (per hook pre-commit)
               --history        scansiona anche tutti i commit di tutti i rami (serve git)
               --rules FILE     file di regole al posto di quelle incluse
               --format F       text (default) | json | sarif
@@ -50,12 +54,13 @@ public final class Main {
                 throw new IllegalArgumentException("comando sconosciuto: " + args[0]);
             }
             Path path = Path.of(".");
-            Path rulesFile = null, output = null;
+            Path rulesFile = null, output = null, singleFile = null;
             String format = "text", failOn = "low";
             boolean history = false;
             for (int i = 1; i < args.length; i++) {
                 switch (args[i]) {
                     case "--path" -> path = Path.of(val(args, ++i));
+                    case "--file" -> singleFile = Path.of(val(args, ++i));
                     case "--rules" -> rulesFile = Path.of(val(args, ++i));
                     case "--output" -> output = Path.of(val(args, ++i));
                     case "--format" -> format = val(args, ++i);
@@ -78,8 +83,9 @@ public final class Main {
             }
             Severity min = failOn.equals("none") ? null : Severity.valueOf(failOn.toUpperCase(Locale.ROOT));
             if (!Files.isDirectory(path)) throw new IllegalArgumentException("cartella inesistente: " + path);
+            if (singleFile != null && history) throw new IllegalArgumentException("--file e --history non sono compatibili");
             Scanner sc = new Scanner(rs);
-            List<Finding> fs = new ArrayList<>(sc.scanFiles(path));
+            List<Finding> fs = new ArrayList<>(singleFile == null ? sc.scanFiles(path) : sc.scanFile(path, singleFile));
             if (history) fs.addAll(sc.scanHistory(path));
             String rep = switch (format) {
                 case "json" -> Report.json(rs, fs);
@@ -94,6 +100,7 @@ public final class Main {
             }
             return min != null && fs.stream().anyMatch(f -> f.rule().severity().compareTo(min) >= 0) ? 1 : 0;
         } catch (IllegalArgumentException | IOException | InterruptedException e) {
+            LOGGER.log(Level.FINE, "errore", e);
             System.err.println("errore: " + e.getMessage());
             return 2;
         }
