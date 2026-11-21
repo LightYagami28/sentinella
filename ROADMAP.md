@@ -1,8 +1,12 @@
 # Roadmap
 
-Stato: Sentinella è alla versione 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «Roadmap» di [SPEC.md](SPEC.md), riletta e confrontata con il codice il 2026-11-16; questo file ne è la vista corta.
+Stato: Sentinella è alla versione 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «Roadmap» di [SPEC.md](SPEC.md), riletta e confrontata con il codice il 2026-11-21; questo file ne è la vista corta.
 
 Oggi lo scanner usa regole a riga singola: la SAST è solo di pattern, senza flusso dei dati (SPEC.md, «Limiti noti»).
+
+## Completato
+
+- `scanFile(root, file)` e opzione CLI `--file`: scansione di un singolo file con validazione della radice e del percorso, pronta per il blocco pre-commit in Trama.
 
 ## Prossimi passi, in ordine di priorità
 
@@ -11,7 +15,7 @@ Oggi lo scanner usa regole a riga singola: la SAST è solo di pattern, senza flu
 3. `sentinella-motore`: parser per Java, Python, PowerShell, shell, JSON, TOML, YAML e flusso dei dati.
 4. `sentinella-componenti`: inventario, SBOM firmata, database delle vulnerabilità da NVD.
 5. `sentinella-crypto`, `sentinella-fuzz`, `sentinella-segnalazioni` (flusso CRA 24/72 h).
-6. Integrazioni: blocco pre-commit in Trama, risultati in Vaglio, controllo obbligatorio in Cantiere, prove per Bastione.
+6. Integrazioni: collegamento del già disponibile controllo su singolo file al pre-commit in Trama, risultati in Vaglio, controllo obbligatorio in Cantiere, prove per Bastione.
 
 ## Non previsto
 
