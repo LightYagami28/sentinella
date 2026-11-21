@@ -14,9 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
+import java.util.Objects;
 import java.util.regex.Pattern;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class Scanner {
+    private static final Logger LOGGER = Logger.getLogger(Scanner.class.getName());
     static final long MAX_BYTES = 1_000_000;
     static final Set<String> SKIP_DIRS = Set.of(".git", "node_modules");
     static final String IGNORE_MARK = "sentinella:ignore";
@@ -25,35 +29,60 @@ public final class Scanner {
     private final RuleSet rules;
 
     public Scanner(RuleSet rules) {
-        this.rules = rules;
+        this.rules = Objects.requireNonNull(rules, "rules");
     }
 
     /** Scansiona i file correnti sotto root (symlink non seguiti, binari e file > 1 MB saltati). */
     public List<Finding> scanFiles(Path root) throws IOException {
+        Path radice = validaRoot(root);
         List<Finding> out = new ArrayList<>();
-        Files.walkFileTree(root, new SimpleFileVisitor<>() {
+        Files.walkFileTree(radice, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path d, BasicFileAttributes a) {
-                return !d.equals(root) && SKIP_DIRS.contains(d.getFileName().toString())
+                return !d.equals(radice) && SKIP_DIRS.contains(d.getFileName().toString())
                         ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
             }
 
             @Override
             public FileVisitResult visitFile(Path f, BasicFileAttributes a) throws IOException {
                 if (!a.isRegularFile() || a.size() > MAX_BYTES) return FileVisitResult.CONTINUE;
-                byte[] b = Files.readAllBytes(f);
-                for (int i = 0, n = Math.min(b.length, 8000); i < n; i++) {
-                    if (b[i] == 0) return FileVisitResult.CONTINUE;
-                }
-                String rel = root.relativize(f).toString().replace('\\', '/');
-                int ln = 0;
-                for (String line : new String(b, StandardCharsets.UTF_8).split("\r?\n", -1)) {
-                    scanLine(rel, ++ln, null, line, out);
-                }
+                scansionaFile(f, radice.relativize(f).toString().replace('\\', '/'), out);
                 return FileVisitResult.CONTINUE;
             }
         });
         return out;
+    }
+
+    /**
+     * Scansiona un singolo file sotto root, con lo stesso percorso relativo e le stesse regole di
+     * {@link #scanFiles(Path)}. Serve agli hook pre-commit, che ricevono i soli file modificati.
+     */
+    public List<Finding> scanFile(Path root, Path file) throws IOException {
+        Path radice = validaRoot(root);
+        Path f = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
+        if (!f.startsWith(radice)) throw new IllegalArgumentException("il file non è sotto la radice: " + file);
+        if (!Files.isRegularFile(f)) throw new IllegalArgumentException("non è un file: " + file);
+        List<Finding> out = new ArrayList<>();
+        scansionaFile(f, radice.relativize(f).toString().replace('\\', '/'), out);
+        return out;
+    }
+
+    private static Path validaRoot(Path root) {
+        Path r = Objects.requireNonNull(root, "root").toAbsolutePath().normalize();
+        if (!Files.isDirectory(r)) throw new IllegalArgumentException("la radice non è una cartella: " + root);
+        return r;
+    }
+
+    /** Applica le regole a un file: salta i binari e divide il contenuto in righe numerate da 1. */
+    private void scansionaFile(Path f, String rel, List<Finding> out) throws IOException {
+        byte[] b = Files.readAllBytes(f);
+        for (int i = 0, n = Math.min(b.length, 8000); i < n; i++) {
+            if (b[i] == 0) return;
+        }
+        int ln = 0;
+        for (String line : new String(b, StandardCharsets.UTF_8).split("\r?\n", -1)) {
+            scanLine(rel, ++ln, null, line, out);
+        }
     }
 
     /** Scansiona le righe aggiunte in tutti i commit di tutti i rami (richiede il comando git). */
