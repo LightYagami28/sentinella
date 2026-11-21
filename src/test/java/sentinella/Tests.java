@@ -50,6 +50,30 @@ public final class Tests {
             }
         });
 
+        h.test("scan: singolo file, validazione della radice e opzione --file", () -> {
+            Path d = tmp();
+            Path f = d.resolve("a.txt");
+            Files.writeString(f, "x = " + aws() + "\n");
+            List<Finding> fs = sc.scanFile(d, f);
+            eq(1, fs.size(), "un rilevamento");
+            eq("a.txt", fs.get(0).path(), "percorso relativo");
+            eq(1, Main.run(new String[] {"scan", "--path", d.toString(), "--file", f.toString()}), "CLI --file");
+            eq(2, Main.run(new String[] {"scan", "--path", d.toString(), "--file", d.resolve("altrove.txt").toString()}), "file inesistente");
+            eq(2, Main.run(new String[] {"scan", "--path", d.toString(), "--file", f.toString(), "--history"}), "--file con --history");
+            try {
+                sc.scanFiles(d.resolve("cartella-inesistente"));
+                throw new AssertionError("radice inesistente accettata");
+            } catch (IllegalArgumentException e) {
+                check(e.getMessage().contains("radice"), e.getMessage());
+            }
+            try {
+                sc.scanFile(d, d.getRoot().resolve("fuori.txt"));
+                throw new AssertionError("file fuori dalla radice accettato");
+            } catch (IllegalArgumentException e) {
+                check(e.getMessage().contains("sotto la radice"), e.getMessage());
+            }
+            rm(d);
+        });
         h.test("segreti: ogni regola trova il suo segreto finto e lo oscura", () -> {
             for (String[] c : new String[][] {{"SEC001", aws()}, {"SEC002", gh()}, {"SEC003", pem()},
                     {"SEC004", slack()}, {"SEC005", stripe()}, {"SEC006", cred()}}) {
