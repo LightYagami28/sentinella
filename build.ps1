@@ -4,10 +4,16 @@ param([ValidateSet('build', 'test', 'clean')][string]$Task = 'build')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Run { & $args[0] $args[1..($args.Length - 1)]; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+function Remove-Dir([string]$Path) {
+    if (Test-Path -LiteralPath $Path -PathType Container) {
+        Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+        if (Test-Path -LiteralPath $Path) { throw "impossibile rimuovere $Path" }
+    }
+}
 switch ($Task) {
-    'clean' { Remove-Item -Recurse -Force out -ErrorAction SilentlyContinue }
+    'clean' { Remove-Dir 'out' }
     'build' {
-        Remove-Item -Recurse -Force out/classes -ErrorAction SilentlyContinue
+        Remove-Dir 'out/classes'
         New-Item -ItemType Directory -Force out/classes | Out-Null
         $src = (Get-ChildItem src/main/java -Recurse -Filter *.java).FullName
         Run javac --release 25 '-Xlint:all' -Werror -d out/classes @src
@@ -16,7 +22,7 @@ switch ($Task) {
         Write-Host 'creato out/sentinella.jar'
     }
     'test' {
-        Remove-Item -Recurse -Force out/test -ErrorAction SilentlyContinue
+        Remove-Dir 'out/test'
         New-Item -ItemType Directory -Force out/test | Out-Null
         $src = (Get-ChildItem src/main/java, src/test/java -Recurse -Filter *.java).FullName
         Run javac --release 25 '-Xlint:all' -Werror -d out/test @src
