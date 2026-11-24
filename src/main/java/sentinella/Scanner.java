@@ -62,8 +62,11 @@ public final class Scanner {
         Path f = Objects.requireNonNull(file, "file").toAbsolutePath().normalize();
         if (!f.startsWith(radice)) throw new IllegalArgumentException("il file non è sotto la radice: " + file);
         if (!Files.isRegularFile(f)) throw new IllegalArgumentException("non è un file: " + file);
+        Path reale = f.toRealPath();
+        Path radiceReale = radice.toRealPath();
+        if (!reale.startsWith(radiceReale)) throw new IllegalArgumentException("il file non è sotto la radice: " + file);
         List<Finding> out = new ArrayList<>();
-        scansionaFile(f, radice.relativize(f).toString().replace('\\', '/'), out);
+        scansionaFile(reale, radiceReale.relativize(reale).toString().replace('\\', '/'), out);
         return out;
     }
 
