@@ -9,6 +9,6 @@ Indice della documentazione di Sentinella. La specifica descrive comportamento, 
 - [Regole versionate](../rules/default.rules)
 - [Decisioni architetturali (ADR)](adr/README.md)
 - [Roadmap](../ROADMAP.md)
-- [Sicurezza](sicurezza.md) · [Segnalazione vulnerabilità](../SECURITY.md)
+- [Sicurezza e segnalazione vulnerabilità](../SECURITY.md)
 - [FAQ](../FAQ.md) · [Risoluzione problemi](../TROUBLESHOOTING.md)
 - [Registro modifiche](../CHANGELOG.md)
