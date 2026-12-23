@@ -8,13 +8,15 @@ case "$cmd" in
   clean) rm -rf out ;;
   build)
     rm -rf out/classes && mkdir -p out/classes
-    javac --release 25 -Xlint:all -Werror -d out/classes $(find src/main/java -name '*.java')
+    mapfile -t MAIN_SRC < <(find src/main/java -name '*.java')
+    javac --release 25 -Xlint:all -Werror -d out/classes "${MAIN_SRC[@]}"
     cp rules/default.rules out/classes/default.rules
     jar --create --file out/sentinella.jar --main-class sentinella.Main -C out/classes .
     echo "creato out/sentinella.jar" ;;
   test)
     rm -rf out/test && mkdir -p out/test
-    javac --release 25 -Xlint:all -Werror -d out/test $(find src/main/java src/test/java -name '*.java')
+    mapfile -t TEST_SRC < <(find src/main/java src/test/java -name '*.java')
+    javac --release 25 -Xlint:all -Werror -d out/test "${TEST_SRC[@]}"
     cp rules/default.rules out/test/default.rules
     java -cp out/test sentinella.Tests ;;
   *) echo "uso: $0 [build|test|clean]" >&2; exit 2 ;;
