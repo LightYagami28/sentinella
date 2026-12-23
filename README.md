@@ -1,5 +1,5 @@
 # Sentinella
-![License](https://img.shields.io/github/license/LightYagami28/sentinella) ![Stars](https://img.shields.io/github/stars/LightYagami28/sentinella)
+![Linguaggio](https://img.shields.io/badge/Linguaggio-Java-b07219) ![Licenza](https://img.shields.io/badge/Licenza-Proprietaria-red) ![Versione](https://img.shields.io/badge/Versione-0.1.0-blue)
 
 Sistema proprietario di **sicurezza del codice** di Light: sostituisce Snyk, la
 scansione dei segreti e CodeQL. Codice tutto nostro, senza librerie di terzi, per
