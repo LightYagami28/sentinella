@@ -9,6 +9,7 @@ Tutte le modifiche rilevanti sono qui, nel formato di [Keep a Changelog](https:/
 - File di progetto: ROADMAP, FAQ, ARCHITECTURE, TROUBLESHOOTING, GLOSSARY, ADR, AUTHORS, ACKNOWLEDGMENTS, CITATION.cff, THIRD_PARTY_NOTICES, VERSION, Makefile, dev container, modelli per le Discussions, etichette e loro sincronizzazione.
 
 ### Modificato
+- README allineato: rimossi badge e riferimento ai workflow di GitHub Actions (CI in `.gitlab-ci.yml`), esito verificato dei test, sezione Crediti.
 - SPEC aggiornata e verificabile contro il codice; copertura misurata in locale (2026-11-11).
 - Dependabot: controllo settimanale, massimo 5 PR aperte, cooldown di 7 giorni.
 

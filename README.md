@@ -1,5 +1,5 @@
 # Sentinella
-![CI](https://github.com/LightYagami28/sentinella/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagami28/sentinella) ![Stars](https://img.shields.io/github/stars/LightYagami28/sentinella)
+![License](https://img.shields.io/github/license/LightYagami28/sentinella) ![Stars](https://img.shields.io/github/stars/LightYagami28/sentinella)
 
 Sistema proprietario di **sicurezza del codice** di Light: sostituisce Snyk, la
 scansione dei segreti e CodeQL. Codice tutto nostro, senza librerie di terzi, per
@@ -19,6 +19,8 @@ JDK 25 (verificato con Temurin 25.0.5 LTS). `git` solo per `--history`. Nessuna 
 ./build.sh build     # crea out/sentinella.jar
 ```
 
+Verificato il 2026-12-23 con JDK 25.0.5.1: `./build.ps1 test` → 19 test, 0 falliti. La CI è in `.gitlab-ci.yml` (GitLab): build, test e Semgrep SAST.
+
 ## Uso
 ```
 java -jar out/sentinella.jar scan                      # cartella corrente
@@ -34,7 +36,7 @@ Codici d'uscita: `0` pulito, `1` rilevamenti bloccanti, `2` errore. I segreti tr
 Nessuna variabile d'ambiente. Le regole stanno in `rules/default.rules` (formato in `SPEC.md`) e si possono sostituire con `--rules FILE`.
 
 ## Documentazione
-`SPEC.md` (specifica, formati, limiti, roadmap), `docs/architettura.md`, `docs/sviluppo.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`.
+[Indice documentazione](docs/README.md). `SPEC.md` (specifica, formati, limiti, roadmap), `docs/architettura.md`, `docs/sviluppo.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`.
 
 ## Visione (dal README originale, non ancora realizzata salvo dove indicato)
 - **SAST** con analizzatori nostri per Java, Python, GLSL, PowerShell, shell, JSON/TOML/YAML; analisi del flusso dei dati con regole versionate.
@@ -49,6 +51,8 @@ Nessuna variabile d'ambiente. Le regole stanno in `rules/default.rules` (formato
 ## Licenza
 Proprietaria, tutti i diritti riservati a Light (Alessandro Maule). Vedi `LICENSE`.
 
-## Documentazione
+## Crediti
 
-[Indice documentazione](docs/README.md).
+- Alessandro Maule (Light), [@LightYagami28](https://github.com/LightYagami28): ideazione, progetto e codice di Sentinella.
+
+Vedi [AUTHORS.md](AUTHORS.md), [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
