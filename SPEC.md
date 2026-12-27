@@ -11,7 +11,7 @@ roadmap.
 
 ## Stato attuale verificato
 
-Letto dai file e provato il 2026-11-11, ramo `main`. Software proprietario
+Letto dai file e provato il 2026-12-24, ramo `fix/moderno-2026-12-24`. Software proprietario
 (`LICENSE`), solo JDK, nessuna rete.
 
 | Funzione | Classe | Sorgente |
@@ -21,33 +21,30 @@ Letto dai file e provato il 2026-11-11, ramo `main`. Software proprietario
 | Caricamento e validazione delle regole | `RuleSet`, `Rule` | `RuleSet.java`, `Rule.java` |
 | Rilevamento e severità | `Finding`, `Severity` | `Finding.java`, `Severity.java` |
 | Rapporti text, JSON, SARIF | `Report` | `Report.java` |
-| Test con harness proprio (10 test) | `Harness`, `Tests` | `src/test/java/sentinella/` |
+| Test con harness proprio | `Harness`, `Tests` | `src/test/java/sentinella/` |
 | Regole 1.0.0 (6 segreti, 2 SAST) | - | `rules/default.rules` |
 
 Versioni lette dai file:
 
 | Componente | Versione | File |
 | --- | --- | --- |
-| Java | 25 LTS (`--release 25`, Temurin in CI) | `build.sh`, `ci.yml` |
-| actions/checkout | v7.0.1 (SHA) | `.github/workflows/ci.yml` |
-| actions/setup-java | v6.2.0 (SHA) | `.github/workflows/ci.yml` |
-| SonarSource/sonarqube-scan-action | v8.4.1 (SHA) | `.github/workflows/ci.yml` |
+| Java | 25 LTS (`--release 25`, Temurin in CI) | `build.sh`, `build.ps1`, `.gitlab-ci.yml` |
+| Semgrep | 1.186.0 (immagine fissata per digest) | `.gitlab-ci.yml` |
 | Insieme di regole | 1.0.0 | `rules/default.rules` |
 
-Esito del 2026-11-11 con JDK 25.0.5: `./build.sh test` compila con `-Xlint:all
--Werror` e riporta «10 test, 0 falliti»; `./build.sh build` crea
-`out/sentinella.jar`; `java -jar out/sentinella.jar scan --history` sul repo
-stesso riporta «0 rilevamenti». Il codice conta 667 righe tra `src/main` e
-`src/test`. Coverage misurata in locale con JaCoCo 0.8.16 sui 10 test: righe
-92,8% (207 su 223), rami 83,0% (142 su 171), istruzioni 91,6% (1477 su 1612). Il
-100% richiesto non è raggiunto; la CI non misura la coverage.
+Esito del 2026-12-24 con JDK 25.0.5.1: `./build.ps1 test` compila con `-Xlint:all
+-Werror` e riporta «19 test, 0 falliti»; `./build.ps1 build` crea
+`out/sentinella.jar`; `java -jar out/sentinella.jar scan` sul repo stesso
+riporta «0 rilevamenti». Coverage misurata in locale il 2026-11-11 con JaCoCo
+0.8.16 sui 10 test di allora: righe 92,8% (207 su 223), rami 83,0% (142 su
+171), istruzioni 91,6% (1477 su 1612). Il 100% richiesto non è raggiunto; la CI
+non misura la coverage.
 
-CI: job `ci` su Linux, Windows e macOS (test, build, auto-scansione con storia)
-e job `SonarCloud`.
+CI: pipeline GitLab (`.gitlab-ci.yml`) con i job `build`, `test` e `sast`
+(Semgrep).
 
 Incongruenze trovate:
 
-- Il vecchio SPEC indicava `actions/setup-java` v6.1.0; il workflow ha v6.2.0.
 - `sonar-project.properties` non importa un report di coverage: la coverage
   Sonar resta vuota.
 
@@ -113,7 +110,7 @@ JSON: `{"tool","version","rulesetVersion","findings":[...]}`. SARIF: una run,
 ## Requisiti non funzionali
 
 - Sicurezza: nessuna rete; processi esterni solo `git log`; segreti oscurati nei
-  rapporti; azioni di CI fissate per SHA. Segnalazioni: `SECURITY.md`.
+  rapporti; immagini di CI fissate per digest. Segnalazioni: `SECURITY.md`.
 - Prestazioni: file oltre 1 MB saltati; misure su repository grandi da fare (da
   confermare).
 - Accessibilità: non applicabile (CLI).

@@ -6,15 +6,11 @@ Nessun pacchetto Maven, Gradle, npm o simili: non c'è nulla da inventariare olt
 
 ## Strumenti di CI (non distribuiti con il programma)
 
-Elenco ricavato da `.github/workflows/`:
+Elenco ricavato da `.gitlab-ci.yml`:
 
 | Componente | Uso | Licenza |
 |---|---|---|
-| actions/checkout | scarica il codice in CI | MIT |
-| actions/setup-java | installa il JDK in CI | MIT |
-| SonarSource/sonarqube-scan-action | analisi SonarQube Cloud | LGPL-3.0 |
-| JaCoCo 0.8.16 | misura della copertura in CI, scaricato con checksum | EPL-2.0 |
-| actions/labeler | etichette automatiche sulle PR | MIT |
-| EndBug/label-sync | sincronizza `.github/labels.yml` | MIT |
+| eclipse-temurin 25 JDK | compilazione e test nella pipeline | GPLv2 con Classpath Exception |
+| Semgrep | analisi SAST nella pipeline | LGPL-2.1 |
 
-Le versioni esatte (SHA) sono fissate nei file dei workflow.
+Le immagini sono fissate per digest SHA nel file della pipeline.

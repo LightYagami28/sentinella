@@ -31,7 +31,7 @@ Stato: 0.1.0 (primo nucleo funzionante). La fonte di dettaglio è la sezione «R
 ## Blocchi
 - Decisione di Light sul linguaggio delle Officine: la Roadmap Officine indica Go 1.27, il codice è Java.
 - JDK 25 (Temurin 25.0.5 LTS) richiesto per build e test.
-- Minuti delle GitHub Actions limitati per la CI multi-sistema.
+- CI su un solo sistema (Linux, GitLab): Windows e macOS si verificano in locale.
 
 ## Non previsto
 Vedi la sezione «Fuori ambito» di [SPEC.md](SPEC.md). Le decisioni ancora aperte sono nella sezione «Decisioni aperte per il proprietario» dello stesso file.

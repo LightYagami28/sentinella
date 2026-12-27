@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "metadata": {
+    "source": "local",
+    "provider": null,
+    "organization": null,
+    "repositoryId": null,
+    "repositoryName": null,
+    "createdAt": "2026-12-27T20:52:50.374Z",
+    "updatedAt": "2026-12-27T20:52:50.374Z",
+    "languages": [
+      "JSON",
+      "Java",
+      "Markdown",
+      "Powershell",
+      "Shell",
+      "YAML"
+    ]
+  },
+  "tools": [],
+  "exclude": []
+}
